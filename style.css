@@ -1,0 +1,804 @@
+/* =========================================
+   CẤU HÌNH BIẾN MÀU SẮC & FONT CHỮ
+   ========================================= */
+:root {
+    /* Màu nền chính */
+    --bg-main: #0b0f19;
+    --bg-sidebar: rgba(5, 8, 15, 0.6);
+    --bg-chat: transparent;
+    --bg-input: rgba(31, 41, 55, 0.7);
+    
+    /* Màu chữ */
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    
+    /* Màu chủ đạo (Xanh dương & Tím) */
+    --accent-blue: #3b82f6;
+    --accent-purple: #8b5cf6;
+    --gradient-primary: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    
+    /* Kích thước bo góc */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 24px;
+    
+    /* Font chữ */
+    --font-main: 'Inter', sans-serif;
+    --font-code: 'Fira Code', monospace;
+}
+
+/* =========================================
+   RESET & THIẾT LẬP CƠ BẢN
+   ========================================= */
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+}
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    position: relative; /* Để chứa hiệu ứng nền động */
+}
+
+/* =========================================
+   HIỆU ỨNG NỀN ĐỘNG (ANIMATED BACKGROUND)
+   ========================================= */
+/* Tạo 2 đốm sáng mờ khổng lồ trôi nổi phía sau */
+body::before, 
+body::after {
+    content: '';
+    position: fixed;
+    width: 45vw;
+    height: 45vw;
+    border-radius: 50%;
+    filter: blur(120px); /* Làm mờ mạnh tạo hiệu ứng phát sáng */
+    opacity: 0.15;
+    z-index: -1; /* Đẩy xuống lớp dưới cùng */
+    animation: floatingOrbs 12s infinite alternate ease-in-out;
+}
+
+/* Đốm màu xanh dương ở góc trên trái */
+body::before {
+    background: var(--accent-blue);
+    top: -10%;
+    left: -10%;
+}
+
+/* Đốm màu tím ở góc dưới phải */
+body::after {
+    background: var(--accent-purple);
+    bottom: -10%;
+    right: -10%;
+    animation-delay: -6s; /* Chạy lệch nhịp với đốm kia */
+}
+
+@keyframes floatingOrbs {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(80px, 50px) scale(1.2); }
+}
+
+/* =========================================
+   THANH CUỘN (SCROLLBAR)
+   ========================================= */
+::-webkit-scrollbar { 
+    width: 6px; 
+}
+
+::-webkit-scrollbar-track { 
+    background: transparent; 
+}
+
+::-webkit-scrollbar-thumb { 
+    background: rgba(255, 255, 255, 0.1); 
+    border-radius: 10px; 
+}
+
+::-webkit-scrollbar-thumb:hover { 
+    background: rgba(255, 255, 255, 0.2); 
+}
+
+/* =========================================
+   THANH BÊN CẠNH (SIDEBAR)
+   ========================================= */
+.sidebar {
+    width: 260px;
+    background-color: var(--bg-sidebar);
+    backdrop-filter: blur(20px); /* Hiệu ứng kính mờ */
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease;
+    z-index: 50;
+}
+
+.sidebar-header { 
+    padding: 20px 15px; 
+}
+
+.btn-new-chat {
+    width: 100%;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-new-chat:hover { 
+    background: rgba(59, 130, 246, 0.1); 
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+}
+
+.history-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 10px;
+}
+
+.history-item {
+    position: relative;
+    padding: 12px 35px 12px 15px; /* Để trống bên phải cho nút xóa */
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.history-item:hover { 
+    background: rgba(255, 255, 255, 0.05); 
+    color: var(--text-primary); 
+}
+
+.history-item.active { 
+    background: rgba(59, 130, 246, 0.15); 
+    color: var(--accent-blue); 
+    border-color: rgba(59, 130, 246, 0.3);
+    font-weight: 500; 
+}
+
+/* Nút xóa lịch sử chat */
+.btn-delete-chat {
+    position: absolute; 
+    right: 8px; 
+    top: 50%; 
+    transform: translateY(-50%);
+    background: none; 
+    border: none; 
+    color: #ef4444; 
+    cursor: pointer;
+    opacity: 0; 
+    transition: opacity 0.2s; 
+    padding: 5px;
+}
+
+.history-item:hover .btn-delete-chat { 
+    opacity: 1; 
+}
+
+.btn-delete-chat:hover {
+    color: #f87171;
+    transform: translateY(-50%) scale(1.1);
+}
+
+/* =========================================
+   KHU VỰC CHÍNH (MAIN CONTENT)
+   ========================================= */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    height: 100%;
+}
+
+/* --- HEADER --- */
+.chat-header {
+    height: 65px;
+    padding: 0 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(11, 15, 25, 0.6);
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    z-index: 10;
+}
+
+.header-left { 
+    display: flex; 
+    align-items: center; 
+    gap: 15px; 
+}
+
+.logo { 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+}
+
+.logo-icon { 
+    font-size: 1.6rem; 
+    color: var(--accent-blue); 
+    filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.5));
+}
+
+.logo h1 { 
+    font-size: 1.3rem; 
+    font-weight: 700; 
+    background: var(--gradient-primary); 
+    -webkit-background-clip: text; 
+    background-clip: text;
+    color: transparent; 
+}
+
+.tagline { 
+    color: var(--text-secondary); 
+    font-size: 0.9rem; 
+}
+
+.btn-icon { 
+    background: none; 
+    border: none; 
+    color: var(--text-secondary); 
+    font-size: 1.2rem; 
+    cursor: pointer; 
+    transition: all 0.2s; 
+    padding: 8px;
+    border-radius: 50%;
+}
+
+.btn-icon:hover { 
+    color: var(--accent-blue); 
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* --- KHU VỰC HIỂN THỊ CHAT --- */
+.chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px 20px;
+    scroll-behavior: smooth;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Màn hình chào mừng */
+.welcome-screen { 
+    margin: auto; 
+    text-align: center; 
+    max-width: 650px; 
+    animation: fadeIn 0.8s ease; 
+}
+
+.welcome-logo { 
+    font-size: 3.5rem; 
+    color: var(--accent-blue); 
+    margin-bottom: 25px; 
+    filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.4));
+}
+
+.welcome-screen h2 { 
+    margin-bottom: 15px; 
+    font-size: 1.8rem;
+}
+
+.welcome-screen p { 
+    color: var(--text-secondary); 
+    margin-bottom: 35px; 
+    line-height: 1.6; 
+    font-size: 1.05rem;
+}
+
+/* Nhãn gợi ý (Chips) */
+.suggestion-chips { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 12px; 
+    justify-content: center; 
+}
+
+.chip {
+    background: rgba(255, 255, 255, 0.03); 
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary); 
+    padding: 10px 20px; 
+    border-radius: var(--radius-lg);
+    font-size: 0.9rem; 
+    cursor: pointer; 
+    transition: all 0.3s ease;
+}
+
+.chip:hover { 
+    background: rgba(59, 130, 246, 0.15); 
+    border-color: var(--accent-blue); 
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* =========================================
+   BONG BÓNG TIN NHẮN (MESSAGE BUBBLES)
+   ========================================= */
+.message-wrapper { 
+    display: flex; 
+    padding: 20px 0; 
+    gap: 20px; 
+    max-width: 900px; 
+    margin: 0 auto; 
+    width: 100%; 
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+}
+
+.message-wrapper.user { 
+    flex-direction: row-reverse; 
+}
+
+/* Ảnh đại diện (Avatar) */
+.avatar {
+    width: 38px; 
+    height: 38px; 
+    border-radius: 10px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.user .avatar { 
+    background: var(--gradient-primary); 
+}
+
+.ai .avatar { 
+    background: rgba(31, 41, 55, 0.8); 
+    border: 1px solid rgba(255, 255, 255, 0.1); 
+    color: var(--accent-blue); 
+}
+
+/* Nội dung tin nhắn */
+.message-content {
+    line-height: 1.8; 
+    font-size: 1.05rem; 
+    color: #e5e7eb; 
+    max-width: 85%;
+}
+
+.user .message-content { 
+    background: rgba(59, 130, 246, 0.15); 
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    padding: 12px 20px; 
+    border-radius: 20px 5px 20px 20px; 
+}
+
+.ai .message-content { 
+    padding-top: 5px; 
+}
+
+/* Trình bày Markdown & Toán học */
+.message-content p { 
+    margin-bottom: 15px; 
+}
+
+.message-content pre { 
+    background: rgba(13, 17, 23, 0.8) !important; 
+    padding: 18px; 
+    border-radius: var(--radius-md); 
+    overflow-x: auto; 
+    margin: 15px 0; 
+    border: 1px solid rgba(255, 255, 255, 0.1); 
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.message-content code { 
+    font-family: var(--font-code); 
+    font-size: 0.95rem; 
+}
+
+.message-content :not(pre) > code { 
+    background: rgba(255, 255, 255, 0.1); 
+    padding: 3px 8px; 
+    border-radius: 6px; 
+    color: #93c5fd; 
+}
+
+.message-content mjx-container { 
+    outline: none; 
+}
+
+/* Hiệu ứng gõ chữ của AI (Typing Loading) */
+.typing-indicator span {
+    display: inline-block; 
+    width: 8px; 
+    height: 8px; 
+    background: var(--accent-blue);
+    border-radius: 50%; 
+    margin-right: 5px; 
+    animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+.typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+/* =========================================
+   KHU VỰC NHẬP LIỆU (INPUT AREA)
+   ========================================= */
+.input-wrapper { 
+    background: linear-gradient(to top, rgba(11, 15, 25, 1) 40%, transparent); 
+    padding: 20px 20px 10px; 
+}
+
+/* Hiển thị file đính kèm trước khi gửi */
+.file-preview-container {
+    display: flex; 
+    gap: 10px; 
+    flex-wrap: wrap; 
+    margin-bottom: 15px;
+    max-width: 900px; 
+    margin-left: auto; 
+    margin-right: auto;
+}
+
+.file-chip {
+    background: rgba(59, 130, 246, 0.15); 
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: var(--text-primary); 
+    padding: 6px 14px; 
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    backdrop-filter: blur(10px);
+}
+
+.file-chip img { 
+    width: 24px; 
+    height: 24px; 
+    object-fit: cover; 
+    border-radius: 4px; 
+}
+
+.btn-remove-file { 
+    background: none; 
+    border: none; 
+    color: #ef4444; 
+    cursor: pointer; 
+    padding: 2px;
+}
+
+/* Khung nhập text chính */
+.input-container {
+    max-width: 900px; 
+    margin: 0 auto; 
+    display: flex; 
+    align-items: flex-end; 
+    gap: 12px;
+    background: var(--bg-input); 
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg); 
+    padding: 12px 18px; 
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    transition: border-color 0.3s ease;
+}
+
+.input-container:focus-within { 
+    border-color: var(--accent-blue); 
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4), 0 0 15px rgba(59, 130, 246, 0.2);
+}
+
+#chat-input {
+    flex: 1; 
+    background: transparent; 
+    border: none; 
+    color: var(--text-primary);
+    font-family: var(--font-main); 
+    font-size: 1.05rem; 
+    resize: none; 
+    max-height: 150px;
+    overflow-y: auto; 
+    outline: none; 
+    padding: 10px 0;
+}
+
+#chat-input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* Các nút chức năng trong khung nhập */
+.btn-icon-input {
+    background: transparent; 
+    border: none; 
+    color: var(--text-secondary);
+    font-size: 1.3rem; 
+    cursor: pointer; 
+    transition: 0.2s; 
+    padding: 8px;
+    margin-bottom: 2px;
+}
+
+.btn-icon-input:hover { 
+    color: var(--accent-blue); 
+}
+
+/* Nút ghi âm khi đang thu âm */
+.btn-icon-input.recording { 
+    color: #ef4444; 
+    animation: pulse-red 1.5s infinite; 
+}
+
+.btn-send, 
+.btn-stop {
+    background: var(--gradient-primary); 
+    color: #fff; 
+    border: none; 
+    width: 42px; 
+    height: 42px;
+    border-radius: 50%; 
+    cursor: pointer; 
+    transition: all 0.3s ease; 
+    flex-shrink: 0;
+    margin-bottom: 3px;
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+}
+
+.btn-send:hover { 
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 6px 15px rgba(59, 130, 246, 0.5);
+}
+
+.btn-stop { 
+    background: #ef4444; 
+    box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+}
+
+.btn-stop:hover {
+    background: #dc2626;
+    box-shadow: 0 6px 15px rgba(239, 68, 68, 0.5);
+}
+
+/* Chữ ký chân trang */
+.chat-footer { 
+    text-align: center; 
+    padding-top: 15px; 
+    font-size: 0.8rem; 
+    color: rgba(255, 255, 255, 0.4); 
+}
+
+/* =========================================
+   ANIMATIONS & RESPONSIVE ĐIỆN THOẠI
+   ========================================= */
+@keyframes slideUp { 
+    from { opacity: 0; transform: translateY(15px); } 
+    to { opacity: 1; transform: translateY(0); } 
+}
+
+@keyframes fadeIn { 
+    from { opacity: 0; } 
+    to { opacity: 1; } 
+}
+
+@keyframes bounce { 
+    0%, 80%, 100% { transform: scale(0); } 
+    40% { transform: scale(1); } 
+}
+
+@keyframes pulse-red {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); color: #f87171; }
+    100% { transform: scale(1); }
+}
+
+/* Reponsive */
+.mobile-only { 
+    display: none; 
+}
+
+@media (max-width: 768px) {
+    .mobile-only { display: block; }
+    .hidden-mobile { display: none; }
+    
+    .sidebar { 
+        position: fixed; 
+        z-index: 100; 
+        height: 100%; 
+        transform: translateX(-100%); 
+        width: 280px; 
+        box-shadow: 5px 0 25px rgba(0, 0, 0, 0.8); 
+    }
+    
+    .sidebar.open { 
+        transform: translateX(0); 
+    }
+    
+    .message-content { 
+        max-width: 90%; 
+    }
+    
+    .input-container {
+        padding: 8px 12px;
+    }
+}
+
+/* =========================================
+   GIAO DIỆN GEOGEBRA (MODAL)
+   ========================================= */
+.geogebra-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85vw;
+    height: 85vh;
+    background: var(--bg-main);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.geogebra-modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -45%);
+}
+
+.geogebra-header {
+    height: 45px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    background: var(--bg-input);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.geogebra-header span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent-blue);
+}
+
+.btn-icon-close {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-icon-close:hover {
+    color: #ef4444; /* Màu đỏ khi hover */
+    transform: scale(1.1);
+}
+
+#ggb-element {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    background-color: #ffffff; /* Nền trắng cho phần mềm */
+}
+
+/* =========================================
+   GIAO DIỆN BẢNG VẼ TAY (CANVAS MODAL)
+   ========================================= */
+.draw-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90vw;
+    max-width: 800px;
+    height: 80vh;
+    background: var(--bg-main);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.draw-modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -45%);
+}
+
+.draw-header {
+    height: 55px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    background: var(--bg-input);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.draw-header > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent-purple);
+}
+
+.draw-tools {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#color-picker {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    background: transparent;
+}
+
+.btn-tool {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: 0.2s;
+}
+
+.btn-tool:hover { background: rgba(255, 255, 255, 0.2); }
+
+.btn-tool.btn-primary {
+    background: var(--gradient-primary);
+    border: none;
+    color: white;
+}
+
+.canvas-container {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    background-color: #ffffff; /* AI đọc nét chữ tốt nhất trên nền trắng */
+    overflow: hidden;
+    cursor: crosshair;
+}
+
+#drawing-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none; /* Ngăn trình duyệt cuộn trang khi đang vẽ trên điện thoại */
+}

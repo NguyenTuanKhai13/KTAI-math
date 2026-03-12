@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KT AI - Trợ lý Toán học thông minh</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <script>
+      window.MathJax = {
+        tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+        startup: { typeset: false }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+</head>
+<body>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button id="btn-new-chat" class="btn-new-chat">
+                <i class="fa-solid fa-plus"></i> Đoạn chat mới
+            </button>
+        </div>
+        <div class="history-list" id="history-list">
+            </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="chat-header">
+            <div class="header-left">
+                <button id="btn-toggle-sidebar" class="btn-icon mobile-only"><i class="fa-solid fa-bars"></i></button>
+                <div class="logo">
+                    <i class="fa-solid fa-square-root-variable logo-icon"></i>
+                    <h1>KT AI</h1>
+                </div>
+                <span class="tagline hidden-mobile">| AI hỗ trợ toán học thông minh</span>
+            </div>
+            <div class="header-right">
+                <button id="btn-geogebra" class="btn-icon" title="Mở phần mềm GeoGebra"><i class="fa-solid fa-shapes"></i></button>
+                <button id="btn-settings" class="btn-icon" title="Cài đặt API Key"><i class="fa-solid fa-gear"></i></button>
+            </div>
+        </header>
+
+        <div id="chat-container" class="chat-container">
+            <div id="welcome-screen" class="welcome-screen">
+                <div class="welcome-logo">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <h2>Chào mừng đến với KT AI</h2>
+                <p>Tôi có thể giúp bạn giải bài tập, phân tích thuật toán hoặc viết code mô phỏng toán học.</p>
+                <div class="suggestion-chips">
+                    <button class="chip" data-text="Hãy giải chi tiết phương trình: $x^2 - 5x + 6 = 0$">Giải phương trình bậc 2</button>
+                    <button class="chip" data-text="Giải thích ý nghĩa của đạo hàm và cho ví dụ minh họa.">Lý thuyết Đạo hàm</button>
+                    <button class="chip" data-text="Viết thuật toán tìm số nguyên tố bằng Python.">Thuật toán Toán học</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-wrapper">
+            <div id="file-preview-container" class="file-preview-container" style="display: none;"></div>
+            
+            <div class="input-container">
+                <input type="file" id="file-input" style="display: none;" accept="image/*, text/*, .pdf, .py, .cpp, .js" multiple>
+                <button id="btn-attach" class="btn-icon-input" title="Đính kèm file/ảnh"><i class="fa-solid fa-paperclip"></i></button>
+                <button id="btn-draw" class="btn-icon-input" title="Mở bảng vẽ tay"><i class="fa-solid fa-pen-nib"></i></button>
+                <textarea id="chat-input" placeholder="Nhập câu hỏi hoặc đính kèm ảnh bài toán..." rows="1"></textarea>
+                
+                <button id="btn-mic" class="btn-icon-input" title="Nhập bằng giọng nói"><i class="fa-solid fa-microphone"></i></button>
+                <button id="btn-send" class="btn-send" title="Gửi (Enter)"><i class="fa-solid fa-paper-plane"></i></button>
+                <button id="btn-stop" class="btn-stop" title="Dừng AI" style="display: none;"><i class="fa-solid fa-stop"></i></button>
+            </div>
+            
+            <footer class="chat-footer">
+                <p>&copy; 2026 KT AI. Phản hồi có thể không chính xác tuyệt đối, vui lòng kiểm tra lại.</p>
+            </footer>
+        </div>
+    </main>
+    <div id="geogebra-modal" class="geogebra-modal hidden">
+        <div class="geogebra-header">
+            <span><i class="fa-solid fa-shapes"></i> Công cụ vẽ hình GeoGebra</span>
+            <button id="btn-close-geogebra" class="btn-icon-close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="ggb-element"></div>
+    </div>
+    <div id="draw-modal" class="draw-modal hidden">
+        <div class="draw-header">
+            <span><i class="fa-solid fa-pen-nib"></i> Bảng vẽ tay</span>
+            <div class="draw-tools">
+                <input type="color" id="color-picker" value="#000000" title="Chọn màu bút">
+                <button id="btn-clear-canvas" class="btn-tool" title="Xóa toàn bộ"><i class="fa-solid fa-trash"></i> Xóa</button>
+                <button id="btn-send-canvas" class="btn-tool btn-primary" title="Đính kèm vào chat"><i class="fa-solid fa-check"></i> Xong</button>
+            </div>
+            <button id="btn-close-draw" class="btn-icon-close" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="canvas-container">
+            <canvas id="drawing-canvas"></canvas>
+        </div>
+    </div>
+    <script src="script.js"></script>
+    
+</body>
+</html>
